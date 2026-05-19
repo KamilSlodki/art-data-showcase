@@ -107,9 +107,13 @@ Visualización del espacio latente proyectado sobre una **cuadrícula deformada*
 
 ---
 
-## Líneas clásicas de pensamiento y algoritmos modernos — una comparativa
+## Líneas clásicas de pensamiento y algoritmos modernos — una confrontación
 
-Toda decisión de diseño técnico arrastra una **postura filosófica implícita** sobre qué cuenta como conocimiento, qué cuenta como representación, y qué cuenta como prueba. Este proyecto es deliberado en hacer esa correspondencia explícita: cada algoritmo cuenta una vieja apuesta epistemológica con palabras nuevas.
+La propuesta de esta sección es **confrontar líneas clásicas de pensamiento con algoritmos reales** para encontrar **similitudes deliberadas**, no metáforas decorativas. La tesis es directa: cada algoritmo moderno reproduce una vieja apuesta epistemológica. El empirismo de Locke y Hume dice que el conocimiento se construye a partir de la experiencia sensible repetida → el deep learning supervisado hace exactamente lo mismo con datos. El idealismo platónico dice que las cosas particulares son sombras de ideas continuas perfectas → SIREN aprende la imagen como función continua, no como pixels discretos. El racionalismo cartesiano dice que existe verdad matemática derivable por necesidad lógica → la transformada de Fourier es función matemática pura sin estadística.
+
+La tabla no es ilustrativa. **Es trazabilidad**: cuando este proyecto elige Fourier en lugar de un modelo generativo, está eligiendo realismo + racionalismo sobre empirismo opaco. Cuando elige publicar la fórmula en `.txt` legible, está eligiendo el ideal cartesiano de razón transparente sobre la caja negra. Cuando deja convivir 12 estilos visuales, acepta el romanticismo. Cuando expone múltiples representaciones (Fourier · Contours · SIREN), acepta el postestructuralismo.
+
+Las filas siguientes formalizan estas correspondencias por columnas: la tesis filosófica clásica · el algoritmo moderno que reproduce esa tesis · cómo se materializa en Art Data.
 
 | Línea clásica de pensamiento | Tesis filosófica central | Correlato algorítmico moderno | Implementación en Art Data |
 |---|---|---|---|
