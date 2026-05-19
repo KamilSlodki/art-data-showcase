@@ -14,7 +14,7 @@
 
 <sub>Última actualización: 2026-05-19</sub>
 
-> **Sobre el alcance del showcase**: las obras visualizadas a continuación están **en dominio público** (Mona Lisa, Leonardo da Vinci, c. 1503). El código fuente del proyecto privado no se publica — el showcase describe la **arquitectura, algoritmos y patrones técnicos**, junto con outputs visuales reales como evidencia de fidelidad. Imágenes con personas identificables, fotografías personales del autor, samples con contenido sensible o derivativos con copyright NO se publican.
+> **Sobre el alcance del showcase**: la obra base de la prueba de reconstrucción es la Mona Lisa de Leonardo (c. 1503 · dominio público). Las composiciones de la sección de análisis matemático combinan **obras clásicas en dominio público** + **referencias generadas o re-interpretadas por IA** usadas como input al pipeline. Anotaciones, vectorizaciones, etiquetados FACS, espirales de φ, espacios latentes y composiciones gráficas son obra del autor. El código fuente del proyecto privado no se publica — el showcase describe la **arquitectura, algoritmos y patrones técnicos**, junto con outputs visuales reales como evidencia. Imágenes con personas identificables, fotografías personales del autor, samples con contenido sensible o derivativos con copyright NO se publican.
 
 ---
 
@@ -38,72 +38,97 @@ Track A — **AI Creative Engineering**. Founding / staff AI engineer en startup
 
 ---
 
-## La obra como prueba — Mona Lisa
+## La obra como prueba — Mona Lisa reconstruida
 
 > Leonardo da Vinci, c. 1503 · Museo del Louvre · **dominio público**.
 
-### Original y reconstrucción matemática
+### Reconstrucción matemática
 
-| Original | Reconstrucción desde fórmula matemática |
-|---|---|
-| ![Mona Lisa original](assets/screenshots/01-mona-lisa-original.png) | ![Mona Lisa reconstrucción](assets/screenshots/02-mona-lisa-reconstructed.png) |
+![Mona Lisa reconstruida desde Series Fourier 2D](assets/screenshots/02-mona-lisa-reconstructed.png)
 
-La imagen de la derecha **NO es la original**. Es la imagen reconstruida desde una Serie de Fourier 2D con `K=5000` coeficientes por canal RGB seleccionados por magnitud. La fórmula completa que la produce está en [`assets/equations/mona-lisa-fourier-formula.txt`](assets/equations/mona-lisa-fourier-formula.txt) y mide ~349 líneas de matemática humanamente legible. PSNR / SSIM se calculan como verificación post-reconstrucción.
+Esta **NO es la imagen original**. Es la Mona Lisa reconstruida desde una Serie de Fourier 2D con `K=5000` coeficientes por canal RGB seleccionados por magnitud. La fórmula completa que la produce está en [`assets/equations/mona-lisa-fourier-formula.txt`](assets/equations/mona-lisa-fourier-formula.txt) y mide ~349 líneas de matemática humanamente legible. PSNR / SSIM se reportan como verificación post-reconstrucción.
 
-### Representaciones complementarias
-
-| Contornos (Canny + Fourier) | SIREN (Implicit Neural Representation) |
-|---|---|
-| ![Contours](assets/screenshots/04-mona-lisa-contours.png) | ![SIREN](assets/screenshots/05-mona-lisa-siren-implicit.png) |
-
-- **Contornos**: detección de bordes Canny seguida de codificación Fourier de la imagen binaria de contornos. Cuenta la **estructura geométrica** de la obra.
-- **SIREN**: reconstrucción con red neuronal de coordenadas (Implicit Neural Representation con activaciones sinusoidales). Cuenta la imagen como **función continua aprendida**, no discreta muestreada.
-
-### La fórmula que reconstruye la obra (snippet)
+### La fórmula
 
 ```
-======================================================================
-SERIE DE FOURIER 2D - RECONSTRUCCION MATEMATICA
-======================================================================
-
 Dimension: 266 x 400 pixeles
 Coeficientes por canal: 5000
 
-FORMULA GENERAL:
-----------------------------------------------------------------------
 I_c(x,y) = (1/HW) * Σ_k [ a_k·cos(2π(m_k·x/W + n_k·y/H))
                         - b_k·sin(2π(m_k·x/W + n_k·y/H)) ]
 ```
 
-Donde `(x, y)` son coordenadas del pixel · `(W, H)` dimensiones de la imagen · `(m_k, n_k)` frecuencias espaciales (horizontal · vertical) · `a_k = Re(F[n_k, m_k])` coeficiente coseno · `b_k = Im(F[n_k, m_k])` coeficiente seno · `K` el número de coeficientes (determina fidelidad). Formula completa con los 5.000 coeficientes en [`assets/equations/mona-lisa-fourier-formula.txt`](assets/equations/mona-lisa-fourier-formula.txt).
+Donde `(x, y)` son coordenadas del pixel · `(W, H)` dimensiones · `(m_k, n_k)` frecuencias espaciales · `a_k = Re(F[n_k, m_k])` coeficiente coseno · `b_k = Im(F[n_k, m_k])` coeficiente seno · `K` el número de coeficientes (determina fidelidad). Fórmula completa con los 5.000 coeficientes en [`assets/equations/mona-lisa-fourier-formula.txt`](assets/equations/mona-lisa-fourier-formula.txt).
+
+### Estilos visuales — los 6 estilos compuestos en una sola animación
+
+![Combined style](assets/screenshots/12-style-combined.gif)
+
+12 estilos visuales composables (`epicycles` · `cyberpunk` · `vaporwave` · `particles` · `spectrum` · `terminal` · `combined` · `nebula` · `stipple` · `contours` · `equation` · `yeganeh`). Cada estilo es una clase Python que hereda de `StyleBase` y compone paletas (`ColorPalette`) con motores de transición (`TransitionEngine`). Animaciones reproducibles bit-a-bit dados los mismos coeficientes Fourier de entrada.
 
 ---
 
-## Estilos artísticos — el código emerge mientras la imagen aparece
+## Análisis matemático de composición artística
 
-12 estilos visuales composables. Cada estilo es una clase Python que hereda de `StyleBase` y compone paletas (`ColorPalette`) con motores de transición (`TransitionEngine`). Animaciones reproducibles bit-a-bit dados los mismos coeficientes Fourier de entrada.
+Más allá del encoder Fourier, el proyecto explora la **representación matemática como herramienta de análisis de obras**: vectores de mirada, espacios latentes, topologías, equipotenciales, FACS (Facial Action Coding System) y análisis composicional con golden ratio. Cada pieza es a la vez **diagrama matemático** y **lectura artística** sobre obras clásicas en dominio público.
 
-### Cyberpunk · Vaporwave · Particles · Spectrum
+### Vectores de mirada con golden ratio φ
 
-| Cyberpunk | Vaporwave |
+![Gaze vectors with golden ratio](assets/screenshots/03-gaze-vectors-golden-ratio.png)
+
+Reconstrucción matemática de la **dirección de mirada** sobre una obra: vectores que parten del punto focal, ángulos medidos, horizon line, vanishing point, espiral áurea φ como guía de composición.
+
+### Espacio latente sobre cuadrícula deformada
+
+![Latent space deformed grid](assets/screenshots/04-latent-space-deformed-grid.png)
+
+Visualización del espacio latente proyectado sobre una **cuadrícula deformada** por la dirección dominante. Patrón típico de análisis PCA aplicado a sub-espacios de pixels.
+
+### Topología y patrones recurrentes
+
+| Topología grid + patrones | Curvas equipotenciales |
 |---|---|
-| ![Cyberpunk](assets/screenshots/06-style-cyberpunk.gif) | ![Vaporwave](assets/screenshots/07-style-vaporwave.gif) |
+| ![Topology grid](assets/screenshots/05-topology-grid-patterns.png) | ![Equipotential](assets/screenshots/06-equipotential-curves-vector.png) |
 
-| Particles | Spectrum (mandala radial) |
+| Superficie 3D + vector | Silueta + rayos divergentes |
 |---|---|
-| ![Particles](assets/screenshots/08-style-particles.gif) | ![Spectrum](assets/screenshots/09-style-spectrum.gif) |
+| ![Topology 3D](assets/screenshots/07-topology-3d-vector.png) | ![Perception rays](assets/screenshots/10-perception-rays-silhouette.png) |
 
-### Epicycles · Terminal · Combined (multi-estilo)
+### Análisis aplicado a composiciones figurativas
 
-| Epicycles (círculos Fourier giratorios) | Terminal (código emergente) |
+| Vectores de mirada · anclaje a φ | FACS · microexpresiones |
 |---|---|
-| ![Epicycles](assets/screenshots/10-style-epicycles.gif) | ![Terminal](assets/screenshots/11-style-terminal.gif) |
+| ![Gaze on figurative composition](assets/screenshots/08-gaze-vectors-classical-painting.png) | ![FACS microexpressions](assets/screenshots/09-facs-microexpressions-renaissance.png) |
 
-| Combined — los 6 estilos compuestos en una sola animación |
-|---|
-| ![Combined](assets/screenshots/12-style-combined.gif) |
+- **Vectores de mirada**: identificación de los puntos focales de los personajes en una composición figurativa, vectorización de las direcciones de mirada, anclaje con golden ratio φ + horizon line + vanishing point.
+- **FACS microexpressions**: detección y etiquetado de microexpresiones faciales (tristeza · miedo · ira · desprecio · compasión · …) usando taxonomía FACS estándar (Facial Action Coding System de Ekman/Friesen) con codificación de Action Units (AU1+4, AU1+2+4+5, AU4+5+7+23, …).
 
-Otros estilos disponibles (no incluidos como GIF por tamaño): `nebula` (cosmología nebular) · `stipple` (puntillismo matemático) · `contours` (líneas de contorno con flujo) · `equation` (ecuación LaTeX renderizada como obra) · `yeganeh` (notación Unicode LaTeX en composición artística).
+> Las composiciones figurativas usadas como base de análisis combinan **obras clásicas en dominio público** + **referencias generadas o re-interpretadas por IA**. Las anotaciones, vectorizaciones, etiquetados FACS y composiciones gráficas son obra del autor.
+
+---
+
+## Líneas clásicas de pensamiento y algoritmos modernos — una comparativa
+
+Toda decisión de diseño técnico arrastra una **postura filosófica implícita** sobre qué cuenta como conocimiento, qué cuenta como representación, y qué cuenta como prueba. Este proyecto es deliberado en hacer esa correspondencia explícita: cada algoritmo cuenta una vieja apuesta epistemológica con palabras nuevas.
+
+| Línea clásica de pensamiento | Tesis filosófica central | Correlato algorítmico moderno | Implementación en Art Data |
+|---|---|---|---|
+| **Realismo (s. XIX)** | La realidad existe independiente del observador y puede representarse fielmente · fidelidad como virtud central | Representación matemática **explícita y verificable** (no caja negra) · compresión con prueba de fidelidad | Series de Fourier 2D · reconstrucción pixel-a-pixel verificada por PSNR + SSIM · fórmula `.txt` humanamente legible |
+| **Idealismo platónico** | Las cosas particulares son sombras imperfectas de **ideas perfectas** · la matemática es la forma de las ideas | Funciones continuas matemáticas como "idea pura" · pixels discretos como "sombra muestreada" | **SIREN** (Implicit Neural Representation con activaciones sinusoidales) · aprende la imagen como función continua ψ(x,y), no como pixels discretos |
+| **Empirismo (Locke · Hume)** | Todo conocimiento proviene de la experiencia sensible · *tabula rasa* que aprende del dato | **Deep learning supervisado** · redes neuronales que aprenden patrones por exposición a datos | SIREN como modelo entrenado sobre la imagen original · aprende la función subyacente a partir de coordenadas muestreadas |
+| **Racionalismo (Descartes · Spinoza · Leibniz)** | El conocimiento por razón pura · estructura matemática del mundo accesible a priori · necesidad lógica | Matemática como cimiento · algoritmo derivado por necesidad lógica (no por estadística) · invariantes verificables | **Determinismo invariante**: la transformación es función matemática pura, no estimación · misma entrada produce mismo output bit-a-bit · semillas + radial ordering fijos |
+| **Clasicismo · armonía áurea (Vitruvio · Alberti)** | La belleza emerge de la proporción · φ como invariante estético universal · regla por encima de inspiración | Algoritmos de composición geométrica · análisis de proporciones · alineamiento con razones canónicas | Vectores de mirada anclados a **golden ratio φ** · análisis de `horizon line` + `vanishing point` en composiciones figurativas |
+| **Estructuralismo (Saussure · Lévi-Strauss)** | Los sistemas culturales se entienden por sus **estructuras subyacentes** · taxonomías formales · oposiciones binarias | Taxonomías cerradas · ontologías formales · sistemas de coordenadas como red conceptual | **FACS Action Units** (taxonomía cerrada de microexpresiones faciales) · 12 estilos como conjunto cerrado de transformaciones |
+| **Pragmatismo (Peirce · James · Dewey)** | La verdad es **lo que funciona** · primacía de la consecuencia práctica sobre la corrección abstracta | Métricas operacionales como contrato · A/B testing · KPIs como verdad operativa | Verificación post-reconstrucción con PSNR/SSIM como **invariante de fidelidad medible** · resultado importa, mecanismo no |
+| **Constructivismo (Piaget)** | El conocimiento se construye activamente · el sujeto estructura la experiencia mediante esquemas reorganizables | Frameworks composables · clases base + herencia · transformaciones componibles a partir de primitivos | **StyleBase** + `ColorPalette` + `TransitionEngine` como primitivos componibles · cada estilo es una composición de bloques reorganizables |
+| **Romanticismo** | Primacía de la **expresión subjetiva** · genio creativo · indeterminación como virtud · ruptura con la regla | Generative AI estocástica · GANs · diffusion models con seed aleatoria · gusto del modelo | Estilos `cyberpunk` · `vaporwave` · `nebula` como expresión interpretativa contra la pura reconstrucción exacta |
+| **Postestructuralismo (Derrida · Foucault · Deleuze)** | **Multiplicidad de lecturas** · descentralización del significado · deconstrucción · rizoma vs raíz | Modelos multi-decoder · ensembles · representaciones complementarias · sin única "verdad" del input | Múltiples representaciones del mismo input: Fourier · Contours (Canny+Fourier) · SIREN · cada una "lee" la imagen distinto |
+| **Materialismo dialéctico (Hegel · Marx)** | La realidad es **proceso** · contradicción como motor del cambio · síntesis emergente del conflicto | Optimización iterativa · gradient descent · backpropagation · iteración como mecanismo de progreso | Reconstrucción **progresiva**: cada frame añade `step` coeficientes nuevos · la imagen emerge dialécticamente de la suma parcial |
+| **Hermenéutica (Gadamer · Ricoeur)** | Toda interpretación se hace desde un **horizonte** previo · circularidad del comprender · fusion of horizons | Modelos con prior · fine-tuning · transfer learning · conocimiento previo como punto de partida | Todo etiquetado FACS se hace desde un marco teórico previo (la taxonomía Ekman/Friesen no es neutra: condiciona qué cuenta como microexpresión legible) · la herramienta lleva incorporado su horizonte |
+
+Cada fila no es metáfora sino **trazabilidad real**: el código se diseñó eligiendo conscientemente entre estas posturas. La sección no es decorativa — es la justificación filosófica de por qué este proyecto **no usa LLM como decisor** (rechaza el empirismo opaco), **garantiza determinismo** (acepta el racionalismo), **publica la fórmula** (acepta el realismo) y **deja convivir 12 estilos** (acepta el romanticismo). El sistema es **ecléctico por diseño** — toma de cada tradición lo que mejor resuelve cada subproblema.
+
+> *Líneas exploradas en proyectos hermanos del autor pero no instanciadas en Art Data: **fenomenología** (Husserl · Merleau-Ponty) como base de multimodal grounding y embodied AI con sensores físicos como ancla semántica.*
 
 ---
 
