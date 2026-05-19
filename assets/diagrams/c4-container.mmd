@@ -1,0 +1,161 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2962FF', 'secondaryColor': '#00C853', 'tertiaryColor': '#FF6D00'}}}%%
+
+flowchart TB
+    subgraph cli["CLI Layer (typer + rich)"]
+        ENCODE_CLI["artcode-encode<br/>image -> .npz + .txt"]
+        RENDER_CLI["artcode-render<br/>.npz -> GIF/MP4"]
+        OCR_CLI["artcode-ocr-animate<br/>image -> LaTeX -> animation"]
+        DOCTOR_CLI["artcode-doctor<br/>environment diagnosis"]
+        DEMO_CLI["artcode-demo<br/>E2E pipeline + metrics"]
+    end
+
+    subgraph encoder_layer["Encoder Layer"]
+        RESIZE["Image resize<br/>LANCZOS"]
+        NORMALIZE["Normalize [0,1]<br/>per channel"]
+        FFT2D["rfft2 per RGB channel<br/>(real-input FFT)"]
+        TOPK["Top-K coefficient selection<br/>by magnitude"]
+        RADIAL["Radial ordering<br/>ADR-004"]
+    end
+
+    subgraph representation["Representation Storage"]
+        NPZ_STORE[("Binary .npz<br/>frequency coords (m,n)<br/>+ complex values a+bi")]
+        TXT_STORE[("Human-readable .txt<br/>2D Fourier series formula<br/>per RGB channel")]
+    end
+
+    subgraph decoder_layer["Decoder Layer"]
+        IFFT["irfft2 per channel"]
+        DENORM["Denormalize to [0,255]"]
+        VERIFY["PSNR + SSIM<br/>vs original"]
+        RECON["Reconstructed PNG<br/>pixel-identical possible"]
+    end
+
+    subgraph styles_layer["Style Engine (composable)"]
+        STYLE_BASE["StyleBase<br/>abstract class"]
+        PALETTE["ColorPalette<br/>per style"]
+        TRANSITION["TransitionEngine<br/>coefficient progression"]
+        COMPOSER["FrameComposer<br/>code + emerging image"]
+
+        S_EPI["Epicycles"]
+        S_CYB["Cyberpunk"]
+        S_VAP["Vaporwave"]
+        S_PAR["Particles"]
+        S_SPE["Spectrum"]
+        S_TER["Terminal"]
+        S_COM["Combined"]
+        S_NEB["Nebula"]
+        S_STI["Stipple"]
+        S_CON["Contours"]
+        S_EQU["Equation"]
+        S_YEG["Yeganeh"]
+    end
+
+    subgraph anim_layer["Animation Layer"]
+        FRAME_GEN["Frame generator<br/>progressive K coefficients"]
+        GIF_EXPORT["GIF export<br/>imageio"]
+        MP4_EXPORT["MP4 export<br/>imageio-ffmpeg + moviepy"]
+    end
+
+    subgraph complementary["Complementary representations"]
+        CONTOURS_REP["Contours encoder<br/>Canny edges + Fourier"]
+        SIREN_REP["SIREN encoder<br/>Implicit Neural Representation<br/>(coordinate network)"]
+    end
+
+    subgraph ocr_layer["OCR-to-animation (optional)"]
+        TESS["pytesseract<br/>text detection"]
+        PIX2TEX["pix2tex<br/>LaTeX extraction"]
+        EQ_RENDER["Equation renderer<br/>animated writing"]
+    end
+
+    subgraph quality["Quality & Reports"]
+        REPORT_GEN["Report generator<br/>.json with hashes + metrics"]
+        HASH["Hash verification<br/>determinism check"]
+    end
+
+    subgraph cross["Cross-cutting"]
+        SEED["Fixed seed<br/>determinism invariant"]
+        TESTS["pytest suite<br/>51+ tests"]
+        DOCTOR["Environment doctor<br/>ffmpeg · exiftool · ImageMagick"]
+    end
+
+    ENCODE_CLI --> RESIZE
+    RESIZE --> NORMALIZE
+    NORMALIZE --> FFT2D
+    FFT2D --> TOPK
+    TOPK --> RADIAL
+    RADIAL --> NPZ_STORE
+    RADIAL --> TXT_STORE
+
+    NPZ_STORE --> IFFT
+    IFFT --> DENORM
+    DENORM --> VERIFY
+    VERIFY --> RECON
+    VERIFY --> REPORT_GEN
+
+    RENDER_CLI --> FRAME_GEN
+    NPZ_STORE --> FRAME_GEN
+    STYLE_BASE -.->|abstracts| S_EPI
+    STYLE_BASE -.->|abstracts| S_CYB
+    STYLE_BASE -.->|abstracts| S_VAP
+    STYLE_BASE -.->|abstracts| S_PAR
+    STYLE_BASE -.->|abstracts| S_SPE
+    STYLE_BASE -.->|abstracts| S_TER
+    STYLE_BASE -.->|abstracts| S_COM
+    STYLE_BASE -.->|abstracts| S_NEB
+    STYLE_BASE -.->|abstracts| S_STI
+    STYLE_BASE -.->|abstracts| S_CON
+    STYLE_BASE -.->|abstracts| S_EQU
+    STYLE_BASE -.->|abstracts| S_YEG
+    PALETTE --> COMPOSER
+    TRANSITION --> COMPOSER
+    FRAME_GEN --> COMPOSER
+    COMPOSER --> GIF_EXPORT
+    COMPOSER --> MP4_EXPORT
+
+    NPZ_STORE -.-> CONTOURS_REP
+    NPZ_STORE -.-> SIREN_REP
+
+    OCR_CLI --> TESS
+    TESS --> PIX2TEX
+    PIX2TEX --> EQ_RENDER
+    EQ_RENDER --> GIF_EXPORT
+
+    REPORT_GEN --> HASH
+
+    SEED -.-> FFT2D
+    SEED -.-> TOPK
+    SEED -.-> COMPOSER
+    TESTS -.-> ENCODE_CLI
+    TESTS -.-> RENDER_CLI
+    DOCTOR_CLI --> DOCTOR
+
+    classDef cli fill:#FF6D00,stroke:#FF9100,color:white
+    classDef encoder fill:#2962FF,stroke:#1E88E5,color:white
+    classDef store fill:#388E3C,stroke:#1B5E20,color:white
+    classDef decoder fill:#5C6BC0,stroke:#3949AB,color:white
+    classDef style_cls fill:#7C4DFF,stroke:#651FFF,color:white
+    classDef anim fill:#00897B,stroke:#00695C,color:white
+    classDef comp fill:#AD1457,stroke:#880E4F,color:white
+    classDef ocr fill:#FFA000,stroke:#FF8F00,color:white
+    classDef quality fill:#C62828,stroke:#B71C1C,color:white
+    classDef cross_c fill:#616161,stroke:#424242,color:white
+
+    class ENCODE_CLI,RENDER_CLI,OCR_CLI,DOCTOR_CLI,DEMO_CLI cli
+    class RESIZE,NORMALIZE,FFT2D,TOPK,RADIAL encoder
+    class NPZ_STORE,TXT_STORE store
+    class IFFT,DENORM,VERIFY,RECON decoder
+    class STYLE_BASE,PALETTE,TRANSITION,COMPOSER,S_EPI,S_CYB,S_VAP,S_PAR,S_SPE,S_TER,S_COM,S_NEB,S_STI,S_CON,S_EQU,S_YEG style_cls
+    class FRAME_GEN,GIF_EXPORT,MP4_EXPORT anim
+    class CONTOURS_REP,SIREN_REP comp
+    class TESS,PIX2TEX,EQ_RENDER ocr
+    class REPORT_GEN,HASH quality
+    class SEED,TESTS,DOCTOR cross_c
+
+%% Notes
+%% Pipeline reproducible:
+%% encode -> rfft2 + top-K + radial ordering -> .npz + .txt formula
+%% decode -> irfft2 -> PSNR/SSIM verification -> reconstructed PNG
+%% render -> StyleBase composition (12 styles) -> GIF/MP4
+%% Determinism invariant via fixed seed + radial ordering (ADR-004).
+%% Optional OCR-to-animation pipeline (pytesseract + pix2tex).
+%% Complementary representations: Contours (Canny + Fourier),
+%% SIREN (Implicit Neural Representation with coordinate networks).

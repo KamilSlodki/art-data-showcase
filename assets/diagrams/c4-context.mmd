@@ -1,0 +1,61 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2962FF', 'secondaryColor': '#00C853', 'tertiaryColor': '#FF6D00'}}}%%
+
+flowchart TB
+    USER["Artist · Researcher · Developer<br/>operates CLI"]
+
+    subgraph encoder["Fourier Art Encoder (self-hosted CLI)"]
+        CORE["Pipeline reproducible<br/>encode -> .npz + .txt<br/>render -> GIF/MP4<br/>verify -> PSNR/SSIM<br/>doctor -> diagnosis"]
+    end
+
+    subgraph inputs["Inputs"]
+        IMG["Source images<br/>JPG · PNG · HEIC"]
+        EQ_IMG["Equation images<br/>(optional · for OCR pipeline)"]
+        PARAMS["Parameters<br/>K coefficients · K-anim · style"]
+    end
+
+    subgraph outputs_box["Outputs"]
+        NPZ["Coefficients .npz<br/>binary representation"]
+        FORMULA[".txt mathematical formula<br/>human-readable"]
+        RECONSTRUCTED["Reconstructed image<br/>PNG identical to original"]
+        ANIMATION["Animation GIF/MP4<br/>12 visual styles"]
+        METRICS["Quality metrics<br/>PSNR · SSIM"]
+        REPORT["Reports .json<br/>hashes + verification"]
+    end
+
+    subgraph external["External tools (optional)"]
+        FFMPEG["ffmpeg<br/>MP4 H.264"]
+        EXIFTOOL["exiftool<br/>DPI metadata"]
+        IMAGEMAGICK["ImageMagick<br/>ICC profiles"]
+        TESSERACT["tesseract + pix2tex<br/>LaTeX OCR (optional)"]
+    end
+
+    USER -->|operates CLI| CORE
+    IMG --> CORE
+    EQ_IMG --> CORE
+    PARAMS --> CORE
+    CORE --> NPZ
+    CORE --> FORMULA
+    CORE --> RECONSTRUCTED
+    CORE --> ANIMATION
+    CORE --> METRICS
+    CORE --> REPORT
+    CORE <-.->|optional render| FFMPEG
+    CORE <-.->|optional DPI| EXIFTOOL
+    CORE <-.->|optional ICC| IMAGEMAGICK
+    CORE <-.->|optional OCR| TESSERACT
+
+    classDef user fill:#FF6D00,stroke:#FF9100,color:white
+    classDef core fill:#2962FF,stroke:#1E88E5,color:white
+    classDef data fill:#388E3C,stroke:#1B5E20,color:white
+    classDef ext fill:#757575,stroke:#9E9E9E,color:white
+
+    class USER user
+    class CORE core
+    class IMG,EQ_IMG,PARAMS,NPZ,FORMULA,RECONSTRUCTED,ANIMATION,METRICS,REPORT data
+    class FFMPEG,EXIFTOOL,IMAGEMAGICK,TESSERACT ext
+
+%% Notes
+%% Self-hosted CLI · no SaaS · no remote calls.
+%% Inputs: source images + parameters. Outputs: binary representation,
+%% human-readable formula, reconstructed image, animation, quality metrics.
+%% Optional external tools for MP4 / DPI / ICC / OCR pipelines.

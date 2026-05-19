@@ -1,0 +1,60 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Build / venv
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Personal images / private samples (NEVER commit)
+data/raw/
+data/processed/private/
+data/private/
+samples/private/
+*.heic
+*.HEIC
+IMG_*.png
+IMG_*.jpg
+IMG_*.jpeg
+IMG_*.PNG
+IMG_*.JPG
+FullSizeRender*
+miradas_*
+atlas_*
+coronacion_*
+
+# Internal docs
+**/STATUS.md
+**/PROGRESS.md
+**/CLAUDE.md
+**/BACKLOG.md
+**/CHANGELOG.md
+*_internal_*.md
+*_private_*.md
+
+# Tests with personal data
+tests/integration/*personal*
+tests/integration/*real_photos*
+
+# Reports private
+reports/private/
+
+# Coverage / cache
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Output cache (large GIFs/MP4 produced by pipeline)
+outputs/cache/
+*.tmp.gif
+*.tmp.mp4
