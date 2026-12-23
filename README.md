@@ -1,6 +1,6 @@
 # Fourier Art Encoder — Showcase
 
-**Engineered by [Kamil Slodki](https://www.linkedin.com/in/kamilslodki/)** · Valencia, España · Remote-first
+**Engineered by [Kamil Slodki](https://www.linkedin.com/in/kamil-adrian-slodki/)** · Valencia, España · Remote-first
 
 **Pipeline reproducible de codificación matemática de imágenes en representaciones algorítmicas explícitas (Series de Fourier 2D sparsas con top-K coeficientes seleccionados por magnitud sobre los 3 canales RGB independientemente) que permite (a) reconstruir la imagen pixel-a-pixel desde la fórmula matemática con fidelidad medible vía PSNR/SSIM, (b) generar la fórmula completa en `.txt` humanamente legible (`I_c(x,y) = (1/HW) × Σ_k [ a_k·cos(2π(m_k·x/W + n_k·y/H)) - b_k·sin(2π(m_k·x/W + n_k·y/H)) ]` por canal RGB), (c) generar animaciones GIF/MP4 con 12 estilos visuales (epicycles · cyberpunk · vaporwave · particles · spectrum · terminal · combined · nebula · stipple · contours · equation · yeganeh) donde el código matemático se escribe progresivamente mientras la imagen emerge visualmente coeficiente a coeficiente, (d) reconstruir representaciones complementarias vía contours (Canny edges + Fourier) y SIREN (Implicit Neural Representation con redes neuronales de coordenadas), y (e) operación inversa OCR-to-animation que detecta ecuaciones LaTeX en imágenes y genera animaciones de su escritura. CLI completa con 5 comandos (`artcode-encode` · `artcode-render` · `artcode-ocr-animate` · `artcode-doctor` · `artcode-demo`) y diagnóstico de entorno, 4 ADRs versionadas (incluyendo migración reciente de `numpy.fft.fft2` a `numpy.fft.rfft2/irfft2` con radial ordering · ADR-004), suite de tests con 51+ pruebas pytest cubriendo paths de encoding · reconstrucción · métricas · estilos · OCR pipeline, determinismo garantizado por invariante (misma entrada produce mismo output bit-a-bit con semillas y orden fijos), arquitectura modular con responsabilidad única por módulo (fourier encoder · ifft decoder · metrics PSNR/SSIM · style engine composable con paletas + transitions + base classes · OCR opcional vía pytesseract + pix2tex). Stack Python 3 + NumPy + SciPy FFT + Pillow + OpenCV + scikit-image + matplotlib + imageio-ffmpeg + moviepy + typer + rich + pytest. Proyecto propio de investigación creative engineering · representación matemática verificable como arte.**
 
@@ -12,7 +12,7 @@
 [![Domain](https://img.shields.io/badge/domain-fourier%20encoding%20%C2%B7%20generative%20art%20%C2%B7%20PSNR%2FSSIM-9cf.svg)](#capacidades)
 [![Stack](https://img.shields.io/badge/stack-Python%20%7C%20NumPy%20%7C%20SciPy%20%7C%20OpenCV%20%7C%20Pillow%20%7C%20Typer-informational.svg)](#stack-técnico)
 
-<sub>Última actualización: 2026-05-19</sub>
+<sub>Última actualización: 2026-12-23</sub>
 
 > **Sobre el alcance del showcase**: la obra base de la prueba de reconstrucción es la Mona Lisa de Leonardo (c. 1503 · dominio público). Las composiciones de la sección de análisis matemático combinan **obras clásicas en dominio público** + **referencias generadas o re-interpretadas por IA** usadas como input al pipeline. Anotaciones, vectorizaciones, etiquetados FACS, espirales de φ, espacios latentes y composiciones gráficas son obra del autor. El código fuente del proyecto privado no se publica — el showcase describe la **arquitectura, algoritmos y patrones técnicos**, junto con outputs visuales reales como evidencia. Imágenes con personas identificables, fotografías personales del autor, samples con contenido sensible o derivativos con copyright NO se publican.
 
@@ -221,28 +221,25 @@ Cada fila no es metáfora sino **trazabilidad real**: el código se diseñó eli
 ### Estructura de servicios
 
 ```
-src/artcode/
-├── fourier.py              # FFT encode/decode + radial ordering
+src/artcode/                # reorganizado en subpaquetes (diciembre 2026)
+├── fourier/                # codificación y reconstrucción
+│   ├── encoder.py         # FFT encode/decode + radial ordering
+│   ├── transform.py
+│   ├── viz.py             # Composición de frames
+│   ├── latex_code.py      # Fórmula explícita
+│   └── styles/            # Estilos como clases composables
+│       ├── base.py        # StyleBase (clase abstracta) + ColorPalette
+│       ├── composer.py    # Composición y post-proceso
+│       ├── transition_engine.py
+│       └── ...            # cyberpunk · vaporwave · particles · spectrum · epicycles · combined · nebula · stipple · contours · equation · organic · premium
+├── lectura/                # OCR + animación de escritura (pytesseract + pix2tex, opcional)
+├── revelados/              # Revelados artísticos (halftone · low-poly · stipple · matrix · laplaciano)
+├── vision/                 # Detección y seguimiento sobre vídeo
+├── montaje/                # Ingesta, timeline, motor de render y post-proceso de vídeo
+├── instrumentos/           # Instrumentos de medida con contrato común: calculan, no dibujan
+├── experimentos/           # Variantes en prueba, separadas del código estable
 ├── metrics.py              # PSNR / SSIM
-├── viz.py                  # Composición de frames
-├── styles/                 # 12 estilos como clases composables
-│   ├── base.py            # StyleBase (clase abstracta)
-│   ├── palettes.py        # ColorPalette
-│   ├── transitions.py     # TransitionEngine
-│   ├── cyberpunk.py
-│   ├── vaporwave.py
-│   ├── particles.py
-│   ├── spectrum.py
-│   ├── epicycles.py
-│   ├── terminal.py
-│   ├── combined.py
-│   ├── nebula.py
-│   ├── stipple.py
-│   ├── contours.py
-│   ├── equation.py
-│   └── yeganeh.py
-├── ocr.py                  # pytesseract + pix2tex (opcional)
-└── cli.py                  # typer + rich
+└── io_utils.py
 
 scripts/
 ├── fourier_encode.py       # CLI wrapper
@@ -250,7 +247,7 @@ scripts/
 ├── demo.py                 # Pipeline E2E
 └── doctor.py               # Diagnóstico
 
-tests/                      # 51+ tests pytest
+tests/                      # 470+ tests pytest
 docs/
 ├── ARQUITECTURA.md
 ├── EXTRACCION_FOURIER.md
@@ -274,7 +271,7 @@ adr/                        # 4 ADRs versionadas
 | **Video** | imageio-ffmpeg + moviepy | MP4 con H.264 (extra opcional) |
 | **OCR** | pytesseract + pix2tex + PyTorch | Detección de ecuaciones LaTeX (extra opcional) |
 | **CLI** | typer + rich | Comandos + UX terminal colorizado |
-| **Tests** | pytest + pytest-cov | 51+ tests · paths críticos cubiertos |
+| **Tests** | pytest + pytest-cov | 470+ tests · paths críticos cubiertos |
 
 ---
 
@@ -323,12 +320,13 @@ ADR-004 documenta el trade-off, el plan de rollout y el plan de rollback. Patró
 
 ## Estado y madurez técnica
 
-- **Investigación activa** del autor con commits recientes (último rfft encoder con radial ordering · enero 2026).
-- **51+ tests pytest** cubriendo paths críticos (encoding · reconstrucción · métricas · estilos · OCR pipeline).
-- **5.800+ líneas de código** en librería core + scripts CLI.
+- **Investigación activa** del autor. Último hito (diciembre 2026): reorganización de la librería en siete subpaquetes con responsabilidad única (solo se movieron ficheros; la suite dio el mismo resultado antes y después) e incorporación de instrumentos de medida.
+- **Instrumentos con contrato de datos**: cada instrumento calcula y devuelve una lectura con contrato común (fenómeno, procedencia del dato —medido, derivado, inferido o simulado—, unidades, espacio de coordenadas e incertidumbre declarada). La interpretación gráfica vive fuera del instrumento.
+- **470+ tests pytest** cubriendo paths críticos (encoding · reconstrucción · métricas · estilos · revelados · montaje de vídeo · instrumentos).
+- **17 000+ líneas de código** en la librería core, más los scripts CLI.
 - **4 ADRs versionadas** documentando decisiones estructurales con plantilla fija.
 - **Documentación técnica** completa: `ARQUITECTURA.md` · `EXTRACCION_FOURIER.md` · `artistic_styles.md` · `ocr_animacion.md`.
-- **CLI funcional** con 5 comandos + diagnóstico de entorno.
+- **CLI funcional** con 6 puntos de entrada, incluido el diagnóstico de entorno.
 - **Outputs verificables**: corpus de obras reconstruidas con métricas reportadas (Mona Lisa · obras clásicas en dominio público).
 
 ---
@@ -370,7 +368,7 @@ Protocolo de documentación detallado (arc42 + ADR + runbooks + postmortems) en 
 **Kamil Slodki** — Valencia, España
 
 - Email: `solutions.satdata@gmail.com`
-- LinkedIn: [Kamil Slodki](https://www.linkedin.com/in/kamilslodki/)
+- LinkedIn: [Kamil Slodki](https://www.linkedin.com/in/kamil-adrian-slodki/)
 - Portfolio: [satdata-portfolio](https://github.com/KamilSlodki/satdata-portfolio)
 
 Disponible para **founding / staff AI roles** (remote · full-time + equity · incluyendo startups de AI creativa · generative tooling · explainable AI) y **B2B consulting / fractional CTO engagements** (retainer · day-rate · proyectos cerrados). Para consultas técnicas concretas, briefings de proyecto o detalles de compensación, escribir directamente al email comercial.
